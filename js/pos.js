@@ -161,11 +161,13 @@
     }
     laser(function () {
       if (!pick) { input.value = ""; renderList(); return; }
-      input.value = fmtImei(pick.imei);
+      input.value = "";
+      input.placeholder = "Scanned " + fmtImei(pick.imei);
       S.cart.push(pick); save(); renderAll();
       var el = list.querySelector('[data-id="' + pick.id + '"]');
       if (el) { el.classList.add("flash"); el.scrollIntoView({ block: "nearest", behavior: "smooth" }); setTimeout(function () { el.classList.remove("flash"); }, 900); }
-      setTimeout(function () { input.value = ""; renderList(); }, 1200);
+      clearTimeout(scan.t);
+      scan.t = setTimeout(function () { input.placeholder = "Type or scan IMEI / model"; }, 1800);
     });
   }
 
