@@ -2,10 +2,12 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Kadai - Mobile shop POS and ERP</title>
 <meta name="description" content="Kadai is a mobile shop POS and ERP. Track every phone by IMEI, bill with GST, manage repairs, warranty and many shops from one codebase.">
 <meta name="theme-color" content="#0B1020">
+<meta property="og:title" content="Kadai - every phone has a passport">
+<meta property="og:description" content="Mobile shop POS + ERP. IMEI tracking, GST billing, repairs, multi-shop. Flutter + NestJS + PostgreSQL.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230B1020'/%3E%3Crect x='9' y='9' width='14' height='14' rx='3' fill='%2319E3B1'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -21,6 +23,7 @@
 <body>
 
 <canvas id="gl" aria-hidden="true"></canvas>
+<div class="grain" aria-hidden="true"></div>
 
 <header class="nav">
   <a class="logo" href="#top" aria-label="Kadai home"><span class="logo-dot"></span>kadai</a>
@@ -34,10 +37,25 @@
   <a class="btn btn-sm" href="#demo">Try the demo</a>
 </header>
 
+<!-- the page itself is a passport: one rail, seven stamps -->
+<aside class="rail" aria-hidden="true">
+  <span class="rail-imei mono">IMEI 35 209611 482337 6</span>
+  <ol id="rail">
+    <li data-t="#chaos"><i></i><span>Counter</span></li>
+    <li data-t="#passport"><i></i><span>Passport</span></li>
+    <li data-t="#scene"><i></i><span>Customer</span></li>
+    <li data-t="#demo"><i></i><span>Bill</span></li>
+    <li data-t="#tools"><i></i><span>Tools</span></li>
+    <li data-t="#shops"><i></i><span>Shops</span></li>
+    <li data-t="#own"><i></i><span>Yours</span></li>
+  </ol>
+</aside>
+
 <main id="top">
 
-  <!-- 1. HERO -->
+  <!-- HERO -->
   <section class="hero" id="hero">
+    <div class="hero-digits mono" aria-hidden="true"><span>35209611</span><span>4823376</span></div>
     <div class="hero-copy">
       <p class="eyebrow"><span class="pulse"></span>Mobile shop POS + ERP</p>
       <h1 class="hero-title">
@@ -62,80 +80,117 @@
     <div class="scroll-hint" aria-hidden="true"><span></span>scroll</div>
   </section>
 
-  <!-- IMEI ticker -->
   <div class="ticker" aria-hidden="true">
     <div class="ticker-track" id="ticker"></div>
   </div>
 
-  <!-- 2. COUNTER CHAOS -->
+  <!-- 01 COUNTER CHAOS -->
   <section class="chaos" id="chaos">
-    <div class="chaos-bg">
-      <img src="assets/kochi.jpg" alt="Busy mobile phone shops in a Kochi market" loading="lazy">
-    </div>
-    <div class="wrap">
-      <p class="eyebrow">The counter today</p>
-      <h2 class="h2" data-scan>A busy shop runs on memory,<br>notebooks and luck.</h2>
-      <div class="chaos-grid">
-        <article class="note" data-mess="-9">
+    <div class="wrap chaos-grid">
+      <div class="chaos-left">
+        <p class="eyebrow"><b class="ch">01</b>The counter today</p>
+        <h2 class="h2" data-scan>A busy shop runs on memory, notebooks and luck.</h2>
+        <div class="snaps">
+          <figure class="snap s1">
+            <img src="assets/kochi.jpg" alt="Rows of mobile phone shops in a busy Kochi market" loading="lazy">
+            <figcaption class="mono">Kochi . mobile market</figcaption>
+          </figure>
+          <figure class="snap s2">
+            <img src="assets/smstreet.jpg" alt="SM Street in Kozhikode at night, full of shoppers" loading="lazy">
+            <figcaption class="mono">Kozhikode . SM Street, 8 pm</figcaption>
+          </figure>
+        </div>
+      </div>
+      <div class="notes">
+        <article class="note" data-mess="-7">
           <span class="mono tag">01 / STOCK</span>
           <h3>"Where is that blue 128GB?"</h3>
           <p>Stock lives in a notebook. Nobody knows what is really on the shelf.</p>
         </article>
-        <article class="note" data-mess="7">
+        <article class="note" data-mess="6">
           <span class="mono tag">02 / USED PHONES</span>
           <h3>Used and refurb get mixed</h3>
           <p>Bought-back phones have no record of condition, cost or who sold them.</p>
         </article>
-        <article class="note" data-mess="-5">
+        <article class="note" data-mess="-4">
           <span class="mono tag">03 / BILLS</span>
           <h3>GST bills by hand</h3>
           <p>Slow at the counter, mistakes at filing time, no IMEI on the invoice.</p>
         </article>
-        <article class="note" data-mess="11">
+        <article class="note" data-mess="9">
           <span class="mono tag">04 / PROFIT</span>
           <h3>"Did we make money today?"</h3>
           <p>Sales, purchases and expenses never meet, so profit is a guess.</p>
         </article>
       </div>
-      <p class="chaos-turn" data-scan>Kadai gives every phone a passport.</p>
+    </div>
+    <div class="wrap">
+      <p class="chaos-turn" data-scan>So Kadai gives every phone a passport.</p>
     </div>
   </section>
 
-  <!-- 3. PHONE PASSPORT (pinned) -->
+  <!-- 02 PASSPORT (pinned, drives the 3D phone) -->
   <section class="passport" id="passport">
     <div class="pp-sticky">
       <div class="pp-head">
-        <p class="eyebrow">Phone passport</p>
-        <h2 class="h2">One IMEI. One full life story.</h2>
+        <p class="eyebrow"><b class="ch">02</b>Phone passport</p>
+        <h2 class="h2">One IMEI.<br>One full life story.</h2>
       </div>
       <div class="pp-card" id="ppCard">
         <div class="pp-card-top">
-          <span class="mono tag">PASSPORT</span>
+          <span class="mono tag">PASSPORT . KADAI</span>
           <span class="pp-grade" id="ppGrade">NEW</span>
         </div>
-        <div class="pp-imei mono" id="ppImei">--- ------ ------ -</div>
+        <div class="pp-imei mono" id="ppImei">-- ------ ------ -</div>
         <div class="pp-model">Galaxy A15 5G <span>8 / 128 GB . Blue</span></div>
         <ol class="pp-steps" id="ppSteps">
-          <li data-i="0"><i></i><div><b>Bought from supplier</b><span>PO-1042 . Sree Distributors . Rs 14,200</span></div></li>
-          <li data-i="1"><i></i><div><b>In stock</b><span>Shelf B2 . barcode printed</span></div></li>
-          <li data-i="2"><i></i><div><b>Sold with GST bill</b><span>INV-2381 . Rs 17,499 . CGST 9% + SGST 9%</span></div></li>
-          <li data-i="3"><i></i><div><b>Warranty claim</b><span>Speaker issue . day 41 of 365</span></div></li>
-          <li data-i="4"><i></i><div><b>Repair job</b><span>RJ-077 . speaker replaced . 2 days</span></div></li>
-          <li data-i="5"><i></i><div><b>Trade-in</b><span>Bought back . Rs 7,500 . ID proof saved</span></div></li>
-          <li data-i="6"><i></i><div><b>Refurbished and resold</b><span>Grade B . INV-3117 . Rs 9,999</span></div></li>
+          <li><i></i><div><b>Bought from supplier</b><span>PO-1042 . Sree Distributors . Rs 14,200</span></div></li>
+          <li><i></i><div><b>In stock</b><span>Shelf B2 . barcode printed</span></div></li>
+          <li><i></i><div><b>Sold with GST bill</b><span>INV-2381 . Rs 17,499 . CGST 9% + SGST 9%</span></div></li>
+          <li><i></i><div><b>Warranty claim</b><span>Speaker issue . day 41 of 365</span></div></li>
+          <li><i></i><div><b>Repair job</b><span>RJ-077 . speaker replaced . 2 days</span></div></li>
+          <li><i></i><div><b>Trade-in</b><span>Bought back . Rs 7,500 . ID proof saved</span></div></li>
+          <li><i></i><div><b>Refurbished and resold</b><span>Grade B . INV-3117 . Rs 9,999</span></div></li>
         </ol>
+        <div class="pp-stamp mono" id="ppStamp">VERIFIED</div>
       </div>
-      <div class="pp-progress"><span id="ppBar"></span></div>
+      <div class="pp-foot">
+        <span class="pp-count mono"><b id="ppNum">00</b> / 07</span>
+        <div class="pp-progress"><span id="ppBar"></span></div>
+      </div>
     </div>
   </section>
 
-  <!-- 4. LIVE POS DEMO -->
+  <!-- 03 SCENE: a customer walks in (film interstitial) -->
+  <section class="scene" id="scene">
+    <div class="scene-sticky">
+      <video src="assets/night.mp4" poster="assets/night-poster.jpg" muted loop playsinline preload="none" data-autoplay></video>
+      <div class="scene-shade"></div>
+      <div class="bar top"></div><div class="bar bot"></div>
+      <div class="scene-tc mono"><span class="rec"></span>SC 03 . COUNTER 1 . <b id="tc">17:42:08:00</b></div>
+      <div class="scene-ch mono"><b class="ch">03</b>The customer</div>
+      <div class="subs">
+        <p class="sub on">17:42. A customer walks in.</p>
+        <p class="sub">She points at the blue A15 on shelf B2.</p>
+        <p class="sub">One scan. One bill. Ten seconds.</p>
+      </div>
+      <span class="scene-scan" id="sceneScan"></span>
+    </div>
+  </section>
+
+  <!-- 04 LIVE POS DEMO -->
   <section class="demo" id="demo">
     <div class="wrap">
-      <div class="sec-head">
-        <p class="eyebrow">Live demo . sample data</p>
-        <h2 class="h2" data-scan>Scan. Bill. Done.</h2>
-        <p class="lead">This is a working counter. Scan a phone, add it to the bill and print a GST invoice. Stock and profit update as you sell.</p>
+      <div class="sec-head split">
+        <div>
+          <p class="eyebrow"><b class="ch">04</b>Live demo . sample data</p>
+          <h2 class="h2" data-scan>Scan. Bill. Done.</h2>
+        </div>
+        <ol class="howto">
+          <li><b>1</b>Press <em>Scan</em>, or tap any phone</li>
+          <li><b>2</b>Add a second phone if you like</li>
+          <li><b>3</b>Press <em>Print GST invoice</em></li>
+        </ol>
       </div>
 
       <div class="app" id="app">
@@ -144,14 +199,12 @@
           <span class="mono">kadai . Kozhikode Main Branch . counter 1</span>
           <button class="link-btn" id="resetBtn" type="button">Reset demo</button>
         </div>
-
         <div class="kpis">
           <div class="kpi"><span>Today sales</span><b id="kSales">Rs 0</b></div>
           <div class="kpi"><span>Today profit</span><b id="kProfit">Rs 0</b></div>
           <div class="kpi"><span>Phones in stock</span><b id="kStock">0</b></div>
           <div class="kpi warn"><span>Low stock alerts</span><b id="kLow">0</b></div>
         </div>
-
         <div class="app-body">
           <div class="pane stock">
             <div class="scan-box">
@@ -167,7 +220,6 @@
             </div>
             <ul class="stock-list" id="stockList"></ul>
           </div>
-
           <div class="pane cart">
             <h4>Bill</h4>
             <ul class="cart-list" id="cartList"><li class="empty">Scan a phone to start the bill.</li></ul>
@@ -183,13 +235,10 @@
             </div>
             <button class="btn btn-block" id="payBtn" type="button" disabled>Print GST invoice</button>
           </div>
-
           <div class="pane printer">
             <div class="printer-slot"></div>
             <div class="receipt-wrap" id="receiptWrap">
-              <div class="receipt mono" id="receipt">
-                <p class="r-wait">Waiting for a bill...</p>
-              </div>
+              <div class="receipt mono" id="receipt"><p class="r-wait">Waiting for a bill...</p></div>
             </div>
           </div>
         </div>
@@ -198,38 +247,42 @@
     </div>
   </section>
 
-  <!-- 5. COUNTER TOOLS -->
+  <!-- 05 COUNTER TOOLS -->
   <section class="tools" id="tools">
     <div class="wrap">
       <div class="sec-head">
-        <p class="eyebrow">Counter tools</p>
-        <h2 class="h2" data-scan>Everything a phone shop does,<br>in one place.</h2>
+        <p class="eyebrow"><b class="ch">05</b>Counter tools</p>
+        <h2 class="h2" data-scan>Everything a phone shop does, in one place.</h2>
       </div>
       <div class="bento">
-        <article class="tile t-big t-video">
+        <article class="tile t-big t-media">
           <video src="assets/repair.mp4" poster="assets/repair-poster.jpg" muted loop playsinline preload="none" data-autoplay></video>
           <div class="tile-in">
             <span class="mono tag">REPAIR + SERVICE</span>
-            <h3>Repair jobs with status the customer can trust</h3>
-            <p>Job card, parts used, technician, estimate, pickup SMS text ready.</p>
+            <h3>Repair jobs with a status the customer can trust</h3>
+            <p>Job card, parts used, technician, estimate, ready-for-pickup message.</p>
           </div>
         </article>
         <article class="tile">
+          <svg class="ico" viewBox="0 0 24 24"><path d="M3 5v14M6 5v14M9 5v14M13 5v14M15 5v14M18 5v14M21 5v14"/></svg>
           <span class="mono tag">IMEI</span>
           <h3>IMEI and serial tracking</h3>
           <p>Dual-SIM IMEI, serial, every movement logged.</p>
         </article>
         <article class="tile">
+          <svg class="ico" viewBox="0 0 24 24"><rect x="4" y="3" width="7" height="7" rx="1"/><rect x="13" y="3" width="7" height="7" rx="1"/><rect x="4" y="14" width="7" height="7" rx="1"/><rect x="13" y="14" width="7" height="7" rx="1"/></svg>
           <span class="mono tag">STOCK</span>
           <h3>Brand, model, variant</h3>
-          <p>Storage, colour, condition grade A / B / C.</p>
+          <p>Storage, colour and condition on every unit.</p>
         </article>
         <article class="tile">
+          <svg class="ico" viewBox="0 0 24 24"><path d="M6 2h12v20l-3-2-3 2-3-2-3 2z"/><path d="M9 7h6M9 11h6M9 15h3"/></svg>
           <span class="mono tag">GST</span>
           <h3>GST-ready invoicing</h3>
-          <p>HSN, CGST / SGST / IGST, IMEI printed on bill.</p>
+          <p>HSN, CGST / SGST / IGST, IMEI printed on the bill.</p>
         </article>
         <article class="tile">
+          <svg class="ico" viewBox="0 0 24 24"><path d="M3 7h13v10H3z"/><path d="M16 10h3l2 3v4h-5z"/><circle cx="7" cy="18" r="1.6"/><circle cx="18" cy="18" r="1.6"/></svg>
           <span class="mono tag">PURCHASE</span>
           <h3>Suppliers and purchases</h3>
           <p>Purchase orders, supplier dues, landed cost.</p>
@@ -242,41 +295,49 @@
             <i style="--h:30%"></i><i style="--h:45%"></i><i style="--h:38%"></i><i style="--h:60%"></i><i style="--h:52%"></i><i style="--h:72%"></i><i style="--h:66%"></i><i style="--h:85%"></i><i style="--h:78%"></i><i style="--h:95%"></i>
           </div>
         </article>
+        <article class="tile t-wide t-photo">
+          <img src="assets/phone-grey.jpg" alt="A used smartphone ready for grading" loading="lazy">
+          <div class="tile-in">
+            <span class="mono tag">USED + REFURB</span>
+            <h3>Grade A / B / C, with cost and history</h3>
+            <p>Trade-ins keep their seller ID, buy price and repair log.</p>
+          </div>
+        </article>
         <article class="tile">
+          <svg class="ico" viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg>
           <span class="mono tag">WARRANTY</span>
           <h3>Warranty and returns</h3>
-          <p>Expiry auto-checked from the IMEI sale date.</p>
+          <p>Expiry checked from the IMEI sale date.</p>
         </article>
         <article class="tile">
+          <svg class="ico" viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0-6 6v4l-2 3h16l-2-3V9a6 6 0 0 0-6-6z"/><path d="M10 19a2 2 0 0 0 4 0"/></svg>
           <span class="mono tag">ALERTS</span>
           <h3>Low stock alerts</h3>
-          <p>Set a minimum per model, get warned early.</p>
+          <p>Minimum per model, warned early.</p>
         </article>
         <article class="tile">
+          <svg class="ico" viewBox="0 0 24 24"><path d="M3 8V4h4M17 4h4v4M21 16v4h-4M7 20H3v-4"/><path d="M3 12h18"/></svg>
           <span class="mono tag">BARCODE</span>
-          <h3>Barcode scan and print</h3>
+          <h3>Scan and print labels</h3>
           <p>USB scanner, phone camera, label printer.</p>
         </article>
         <article class="tile">
-          <span class="mono tag">STAFF</span>
-          <h3>Roles and permissions</h3>
-          <p>Owner, manager, cashier, technician.</p>
-        </article>
-        <article class="tile">
-          <span class="mono tag">BACKUP</span>
-          <h3>Export and backup</h3>
-          <p>Excel, PDF, daily database backup.</p>
+          <svg class="ico" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><path d="M16 4.5a3 3 0 0 1 0 6M21 20c0-2.6-1.6-4.8-4-5.6"/></svg>
+          <span class="mono tag">STAFF + BACKUP</span>
+          <h3>Roles, export, backup</h3>
+          <p>Owner, cashier, technician. Excel, PDF, daily backup.</p>
         </article>
       </div>
     </div>
   </section>
 
-  <!-- 6. MULTI-SHOP -->
+  <!-- 06 MULTI-SHOP -->
   <section class="shops" id="shops">
+    <div class="shops-bg"><img src="assets/smstreet.jpg" alt="" loading="lazy"></div>
     <div class="wrap shops-grid">
       <div class="shops-copy">
-        <p class="eyebrow">Many shops, one platform</p>
-        <h2 class="h2" data-scan>Every shop gets<br>its own locked vault.</h2>
+        <p class="eyebrow"><b class="ch">06</b>Many shops, one platform</p>
+        <h2 class="h2" data-scan>Every shop gets its own locked vault.</h2>
         <p class="lead">One codebase runs hundreds of shops. Each shop's stock, bills and customers are kept apart at the database level, so one shop can never see another.</p>
         <ul class="ticks">
           <li>Separate shop accounts and logins</li>
@@ -286,50 +347,46 @@
         </ul>
       </div>
       <div class="vaults" id="vaults" aria-label="Illustration of separate shop vaults">
-        <div class="vault-core mono">KADAI<br>CLOUD</div>
+        <div class="vault-core mono"><span>KADAI<br>CLOUD</span></div>
       </div>
     </div>
   </section>
 
-  <!-- 7. OWNERSHIP -->
+  <!-- 07 OWNERSHIP -->
   <section class="own" id="own">
-    <div class="wrap">
-      <div class="sec-head">
-        <p class="eyebrow">Your code, your brand</p>
-        <h2 class="h2" data-scan>Full source. Rebrand it.<br>Sell it as your own SaaS.</h2>
+    <div class="wrap own-grid">
+      <div class="iso" id="iso" aria-hidden="true">
+        <div class="plate p3"><span class="mono">PostgreSQL . data</span></div>
+        <div class="plate p2"><span class="mono">NestJS . API</span></div>
+        <div class="plate p1"><span class="mono">Flutter . app</span></div>
       </div>
-      <div class="stack">
-        <article class="layer">
-          <span class="mono tag">APP</span>
-          <h3>Flutter</h3>
-          <p>One codebase for Android, Windows desktop and web. iOS ready to build.</p>
-        </article>
-        <article class="layer">
-          <span class="mono tag">API</span>
-          <h3>NestJS + TypeScript</h3>
-          <p>Clean modules: stock, sales, purchase, repair, reports, tenants.</p>
-        </article>
-        <article class="layer">
-          <span class="mono tag">DATA</span>
-          <h3>PostgreSQL</h3>
-          <p>Relational schema with migrations, row-level security, daily backups.</p>
-        </article>
+      <div class="own-copy">
+        <p class="eyebrow"><b class="ch">07</b>Your code, your brand</p>
+        <h2 class="h2" data-scan>Full source. Rebrand it. Sell it as your own SaaS.</h2>
+        <div class="layers">
+          <article class="layer"><span class="mono tag">APP</span><h3>Flutter</h3><p>Android, Windows desktop and web from one codebase. iOS ready to build.</p></article>
+          <article class="layer"><span class="mono tag">API</span><h3>NestJS + TypeScript</h3><p>Clean modules: stock, sales, purchase, repair, reports, tenants.</p></article>
+          <article class="layer"><span class="mono tag">DATA</span><h3>PostgreSQL</h3><p>Migrations, row-level security, daily backups.</p></article>
+        </div>
+        <ul class="get">
+          <li><b>Full editable source</b><span>App, API, database, build scripts</span></li>
+          <li><b>Commercial rights</b><span>Your name, your logo, your price</span></li>
+          <li><b>Setup guide</b><span>Step by step, zero to running</span></li>
+          <li><b>Support after handover</b><span>Bug fixes in a fixed window</span></li>
+        </ul>
       </div>
-      <ul class="get">
-        <li><b>Full editable source</b><span>App, API, database, build scripts</span></li>
-        <li><b>Commercial rights</b><span>Your name, your logo, your price</span></li>
-        <li><b>Setup guide</b><span>Step by step, from zero to running</span></li>
-        <li><b>Support after handover</b><span>Bug fixes in a fixed window</span></li>
-      </ul>
     </div>
   </section>
 
-  <!-- 8. FINAL -->
+  <!-- FINAL: the whole shelf gets scanned (3D) -->
   <section class="final" id="final">
-    <div class="wrap">
-      <p class="mono final-imei" id="finalImei">35 209611 482337 6</p>
-      <h2 class="final-title" data-scan>The next phone that walks in<br>gets a passport.</h2>
-      <a class="btn btn-lg" href="#demo">Scan the first phone</a>
+    <div class="final-sticky">
+      <div class="final-copy">
+        <p class="mono final-imei" id="finalImei">-- ------ ------ -</p>
+        <p class="final-count mono"><b id="shelfCount">0</b> / 40 phones verified</p>
+        <h2 class="final-title">The next phone that walks in<br>gets a passport.</h2>
+        <a class="btn btn-lg" href="#demo">Scan the first phone</a>
+      </div>
     </div>
   </section>
 
@@ -339,7 +396,7 @@
   <div class="wrap foot-in">
     <span class="logo"><span class="logo-dot"></span>kadai</span>
     <span>Demo build with sample data. Product names belong to their owners.</span>
-    <span>Photo: "Mobile phone madness Kochi", CC BY 2.0, Wikimedia Commons.</span>
+    <span>Photos: "Mobile phone madness Kochi" (CC BY 2.0), "Mittayitheruv, S.M. Street, Kozhikode" (CC0), Wikimedia Commons.</span>
   </div>
 </footer>
 

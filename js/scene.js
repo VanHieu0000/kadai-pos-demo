@@ -206,7 +206,7 @@ resize();
 const mouse = { x: 0, y: 0 };
 window.addEventListener("pointermove", (e) => { mouse.x = e.clientX / window.innerWidth - 0.5; mouse.y = e.clientY / window.innerHeight - 0.5; });
 
-const cur = { x: 2, y: 0, s: 1, ry: -0.5, rx: 0, rz: 0 };
+const cur = { x: 2, y: -4, s: 1, ry: -3.5, rx: 0, rz: 0 };
 /* screen pixel -> world point on the plane z */
 const _v = new THREE.Vector3();
 function screenToWorld(px, py, z, out) {
@@ -215,43 +215,104 @@ function screenToWorld(px, py, z, out) {
 }
 const imeiEl = document.getElementById("ppImei");
 const _t = new THREE.Vector3();
-let lastStage = -2, lastMode = "", heroScan = 0, heroCycle = 0, lastDrawK = -1;
+
+/* ---------- FINAL SHOT: a whole shelf of phones gets its passports ---------- */
+const N = 40;
+const shelf = new THREE.Group();
+shelf.visible = false;
+scene.add(shelf);
+const sBody = new THREE.InstancedMesh(new RoundedBoxGeometry(0.72, 1.5, 0.09, 4, 0.1),
+  new THREE.MeshPhysicalMaterial({ color: 0x1a2342, metalness: 0.85, roughness: 0.3, clearcoat: 1 }), N);
+/* one tiny passport UI, tinted per phone: dark until scanned, teal after */
+const miniCv = document.createElement("canvas"); miniCv.width = 128; miniCv.height = 280;
+(function () {
+  const c = miniCv.getContext("2d");
+  c.fillStyle = "#3a3a3a"; c.fillRect(0, 0, 128, 280);
+  c.fillStyle = "#ffffff"; c.fillRect(12, 16, 14, 14);
+  c.fillStyle = "#bdbdbd"; c.fillRect(32, 19, 44, 8);
+  c.fillStyle = "#9a9a9a"; c.fillRect(12, 44, 96, 7); c.fillRect(12, 56, 70, 6);
+  c.strokeStyle = "#ffffff"; c.lineWidth = 3; c.strokeRect(12, 76, 104, 52);
+  c.fillStyle = "#ffffff"; c.fillRect(22, 88, 60, 12); c.fillStyle = "#cfcfcf"; c.fillRect(22, 108, 40, 7);
+  for (let i = 0; i < 7; i++) { c.fillStyle = "#e0e0e0"; c.beginPath(); c.arc(18, 150 + i * 17, 3.5, 0, 7); c.fill(); c.fillStyle = "#8a8a8a"; c.fillRect(28, 147 + i * 17, 40 + (i * 13) % 30, 6); }
+})();
+const miniTex = new THREE.CanvasTexture(miniCv); miniTex.colorSpace = THREE.SRGBColorSpace;
+const sScreen = new THREE.InstancedMesh(roundedRect(0.64, 1.4, 0.07), new THREE.MeshBasicMaterial({ map: miniTex, color: 0xffffff, toneMapped: false }), N);
+shelf.add(sBody, sScreen);
+const DARK = new THREE.Color("#2c3a6e"), WHITE = new THREE.Color("#ffffff"), LIT = new THREE.Color("#3dffd0"), _c = new THREE.Color();
+const litAt = new Float32Array(N).fill(-1);
+const slots = [];
+const _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _p = new THREE.Vector3(), _s = new THREE.Vector3(1, 1, 1), _e = new THREE.Euler();
+
+/* the scan curtain: a sheet of light that walks across the shelf */
+const curtain = new THREE.Group();
+const cGlow = new THREE.Mesh(new THREE.PlaneGeometry(2.3, 1.6), new THREE.MeshBasicMaterial({ map: glowTex, transparent: true, opacity: 0.5, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }));
+cGlow.position.y = 0.4;
+const cLine = new THREE.Mesh(new THREE.PlaneGeometry(2.3, 0.05), new THREE.MeshBasicMaterial({ map: glowTex, color: 0xd9fff4, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false }));
+cLine.rotation.x = -Math.PI / 2; cLine.position.y = 0.06;
+curtain.add(cGlow, cLine);
+shelf.add(curtain);
+
+function layoutShelf() {
+  const cols = mobile ? 5 : 8, rows = N / cols, gx = 0.95, gz = 1.75;
+  slots.length = 0;
+  for (let i = 0; i < N; i++) {
+    const c = i % cols, r = Math.floor(i / cols);
+    const x = (c - (cols - 1) / 2) * gx, z = (r - (rows - 1) / 2) * gz;
+    const jitter = (((i * 37) % 7) - 3) * 0.02;
+    slots.push({ x, z });
+    _q.setFromEuler(_e.set(-Math.PI / 2, 0, jitter));
+    _p.set(x, 0, z); _m.compose(_p, _q, _s); sBody.setMatrixAt(i, _m);
+    _p.set(x, 0.047, z); _m.compose(_p, _q, _s); sScreen.setMatrixAt(i, _m);
+    sScreen.setColorAt(i, DARK);
+  }
+  sBody.instanceMatrix.needsUpdate = true; sScreen.instanceMatrix.needsUpdate = true; sScreen.instanceColor.needsUpdate = true;
+  shelf.userData.zmax = (rows - 1) / 2 * gz + 1;
+  curtain.scale.x = (cols * gx + 1) / 2.3;
+  litAt.fill(-1);
+}
+
+let lastStage = -2, lastMode = "", heroScan = 0, heroCycle = 0, lastDrawK = -1, lastMobile = null;
 const clock = new THREE.Clock();
+const camHome = new THREE.Vector3(0, 0, 9), camLook = new THREE.Vector3(), camLookCur = new THREE.Vector3(), camTgt = new THREE.Vector3(0, 0, 9);
 
 function tick() {
   requestAnimationFrame(tick);
-  const st = window.KADAI_STATE || { mode: "hero", p: 0, stage: -1 };
-  if (st.mode === "off") return;
+  const st = window.KADAI_STATE || { mode: "hero", p: 0, stage: -1, fp: 0 };
+  if (st.mode === "off") { clock.getDelta(); return; }
   const dt = Math.min(clock.getDelta(), 0.05), t = clock.elapsedTime;
-  const tgt = {};
+  const tgt = { x: cur.x, y: cur.y, s: cur.s, ry: cur.ry, rx: cur.rx, rz: cur.rz };
+  if (lastMobile !== mobile) { layoutShelf(); lastMobile = mobile; }
+  const isFinal = st.mode === "final";
+  phone.visible = !isFinal; shelf.visible = isFinal;
 
   if (st.mode === "hero") {
-    tgt.x = mobile ? 0 : vw * 0.24; tgt.y = mobile ? vh * 0.2 : -0.05; tgt.s = mobile ? 0.62 : 1;
-    tgt.ry = -0.45 + Math.sin(t * 0.5) * 0.18 + mouse.x * 0.5; tgt.rx = -0.08 + mouse.y * 0.25; tgt.rz = 0.06;
-    /* laser sweeps every 4 seconds and decodes the IMEI */
-    heroCycle = (t % 4) / 4;
+    /* intro: the phone rises onto the counter and turns to face you */
+    const ik = Math.min(1, t / 1.8), ie = 1 - Math.pow(1 - ik, 3);
+    tgt.x = mobile ? 0 : vw * 0.24; tgt.y = (mobile ? vh * 0.29 : -0.05) - (1 - ie) * 3.5; tgt.s = mobile ? 0.44 : 1;
+    tgt.ry = -0.45 + Math.sin(t * 0.5) * 0.18 + mouse.x * 0.5 - (1 - ie) * Math.PI * 1.1; tgt.rx = -0.08 + mouse.y * 0.25; tgt.rz = 0.06;
+    heroCycle = (Math.max(0, t - 1.4) % 4) / 4;
     const k = Math.min(1, heroCycle / 0.45);
     laser.position.y = THREE.MathUtils.lerp(H / 2 + 0.2, -H / 2 - 0.2, k);
-    laser.visible = heroCycle < 0.5;
+    laser.visible = t > 1.4 && heroCycle < 0.5;
     heroScan = heroCycle < 0.45 ? k : 1;
     const dk = Math.round(heroScan * 15) / 15;
     if (dk !== lastDrawK || lastMode !== "hero") { drawScreen("hero", 1, heroScan); lastDrawK = dk; }
     digits.forEach((d) => (d.visible = false));
-  } else {
+    camTgt.copy(camHome); camLook.set(0, 0, 0);
+  } else if (st.mode === "pp") {
     const p = st.p;
-    tgt.x = mobile ? 0 : -vw * 0.13; tgt.y = mobile ? vh * 0.14 : -0.25; tgt.s = mobile ? 0.55 : 0.95;
+    tgt.x = mobile ? 0 : -vw * 0.02; tgt.y = mobile ? vh * 0.03 : -0.45; tgt.s = mobile ? 0.5 : 0.85;
     tgt.rx = mouse.y * 0.1; tgt.rz = 0;
-    /* stage 0-4: phone faces you. trade-in: shows the back (IMEI sticker). refurb: spins home. */
+    /* stage 0-4: faces you. trade-in: shows its back and IMEI sticker. refurb: spins home. */
     let base = -0.25 + mouse.x * 0.2;
     if (st.stage === 5) base = Math.PI - 0.2;
     if (st.stage >= 6) base = Math.PI * 2 - 0.25;
     tgt.ry = base;
-    /* laser scans the phone during the first part */
     const k = THREE.MathUtils.clamp(p / 0.12, 0, 1);
     laser.visible = p < 0.13;
     laser.position.y = THREE.MathUtils.lerp(H / 2 + 0.2, -H / 2 - 0.2, k);
     if (st.stage !== lastStage || lastMode !== "pp") { drawScreen("pp", st.stage, 1); lastStage = st.stage; }
-    /* digits fly from the screen to the passport card */
+    /* digits fly from the screen into the passport card */
     const f = THREE.MathUtils.clamp((p - 0.05) / 0.12, 0, 1);
     const ir = imeiEl.getBoundingClientRect();
     digits.forEach((d, i) => {
@@ -263,8 +324,35 @@ function tick() {
       d.position.set(THREE.MathUtils.lerp(sx, _t.x, e), THREE.MathUtils.lerp(sy, _t.y, e) - Math.sin(e * Math.PI) * 0.35, 0.6 + Math.sin(e * Math.PI) * 1.0);
       d.material.opacity = Math.sin(di * Math.PI);
     });
+    camTgt.copy(camHome); camLook.set(0, 0, 0);
+  } else if (isFinal) {
+    digits.forEach((d) => (d.visible = false));
+    const fp = st.fp || 0, zmax = shelf.userData.zmax;
+    /* camera: a slow crane shot over the display counter */
+    const dolly = 1 - Math.min(1, fp * 1.2);
+    camTgt.set(Math.sin(t * 0.15) * 0.5, mobile ? 11 + dolly * 2 : 7.2 + dolly * 1.6, mobile ? 7.5 + dolly * 1.5 : 7.4 + dolly * 2);
+    camLook.set(0, 0, mobile ? 1.6 : 1.2);
+    const lz = THREE.MathUtils.lerp(-zmax, zmax, Math.min(1, fp / 0.85));
+    curtain.position.z = lz;
+    curtain.visible = fp > 0.01 && fp < 0.9;
+    for (let i = 0; i < N; i++) {
+      const passed = slots[i].z < lz && fp > 0.01;
+      if (passed && litAt[i] < 0) litAt[i] = t;
+      if (!passed) litAt[i] = -1;
+      if (litAt[i] < 0) _c.copy(DARK);
+      else { const k = Math.min(1, (t - litAt[i]) / 0.6); _c.copy(WHITE).multiplyScalar(2.2 - k * 1.2).lerp(LIT, k); }
+      sScreen.setColorAt(i, _c);
+    }
+    sScreen.instanceColor.needsUpdate = true;
   }
+  /* snap the camera when a new shot starts behind an opaque section */
+  if (st.mode !== lastMode && (lastMode === "" || st.mode === "final" || lastMode === "final")) { camera.position.copy(camTgt); camLookCur.copy(camLook); }
   lastMode = st.mode;
+
+  const ca = 1 - Math.pow(0.02, dt);
+  camera.position.lerp(camTgt, ca);
+  camLookCur.lerp(camLook, ca);
+  camera.lookAt(camLookCur);
 
   const a = 1 - Math.pow(0.0025, dt);
   for (const k of ["x", "y", "s", "ry", "rx", "rz"]) cur[k] += (tgt[k] - cur[k]) * a;
